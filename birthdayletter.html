@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Happy Birthday Animation</title>
+    <style>
+        /* --- CSS VARIABLES FOR MOBILE SCALING --- */
+        :root { --scale: 1; }
+        @media (max-width: 900px) { :root { --scale: 0.8; } }
+        @media (max-width: 750px) { :root { --scale: 0.65; } }
+        @media (max-width: 550px) { :root { --scale: 0.5; } }
+        @media (max-width: 450px) { :root { --scale: 0.42; } }
+        @media (max-width: 380px) { :root { --scale: 0.35; } }
+
+        /* Base Page Styles */
+        body { margin: 0; padding: 0; background: radial-gradient(circle at center, #2a2a40, #121220); min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; font-family: 'Arial', sans-serif; padding-bottom: 20px; }
+
+        /* --- TAP TO START SCREEN (Unlocks Audio) --- */
+        #start-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #121220; z-index: 10000; display: flex; justify-content: center; align-items: center; }
+        .start-btn { padding: 18px 40px; font-size: 1.5rem; font-weight: bold; color: white; background: linear-gradient(45deg, #ff4081, #d81b60); border: none; border-radius: 40px; cursor: pointer; box-shadow: 0 10px 25px rgba(216, 27, 96, 0.6); animation: pulse-start 1.5s infinite alternate; }
+        @keyframes pulse-start { 0% { transform: scale(1); } 100% { transform: scale(1.08); } }
+
+        /* --- TEXT & BIG BLOOMING FLOWER INTRO SCREEN --- */
+        #intro-screen { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #121220; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out; }
+        .intro-fade-out { opacity: 0 !important; transform: scale(1.5); pointer-events: none; }
+        .intro-msg { position: absolute; color: #ff80ab; font-size: 2.2rem; text-align: center; font-family: 'Georgia', serif; font-weight: bold; opacity: 0; padding: 0 30px; line-height: 1.6; text-shadow: 0 0 20px rgba(255,128,171,0.8); max-width: 800px; }
+        @media (max-width: 600px) { .intro-msg { font-size: 1.5rem; padding: 0 20px; } }
+        @keyframes fade-msg { 0% { opacity: 0; transform: translateY(15px); } 15% { opacity: 1; transform: translateY(0); } 85% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-15px); } }
+        .msg1 { animation: fade-msg 4s ease-in-out forwards; animation-delay: 1s; } .msg2 { animation: fade-msg 4.5s ease-in-out forwards; animation-delay: 5.5s; } .msg3 { animation: fade-msg 5s ease-in-out forwards; animation-delay: 10.5s; }
+
+        /* The Even Bigger Flower */
+        .big-flower-wrapper { position: absolute; width: 0; height: 0; animation: spin-slow 20s linear infinite; }
+        @keyframes spin-slow { 100% { transform: rotate(360deg); } }
+        .big-petal { position: absolute; left: -40px; bottom: 0; width: 80px; height: 180px; background: linear-gradient(to top, #d81b60, #ff80ab); border-radius: 50% 50% 20% 20%; transform-origin: bottom center; opacity: 0; box-shadow: 0 0 30px rgba(216, 27, 96, 0.6); animation: big-bloom 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        .bp1 { --r: 0deg; animation-delay: 15.5s; } .bp2 { --r: 45deg; animation-delay: 15.8s; } .bp3 { --r: 90deg; animation-delay: 16.1s; } .bp4 { --r: 135deg; animation-delay: 16.4s; } .bp5 { --r: 180deg; animation-delay: 16.7s; } .bp6 { --r: 225deg; animation-delay: 17.0s; } .bp7 { --r: 270deg; animation-delay: 17.3s; } .bp8 { --r: 315deg; animation-delay: 17.6s; }
+        @keyframes big-bloom { 0% { transform: rotate(var(--r)) scale(0); opacity: 0; } 100% { transform: rotate(var(--r)) scale(2.2); opacity: 1; } }
+        .big-center { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; background: radial-gradient(circle, #ffeb3b, #fbc02d); border-radius: 50%; z-index: 10; box-shadow: 0 0 50px rgba(255, 235, 59, 0.9), inset 0 0 25px rgba(255, 152, 0, 0.8); transform: scale(0); animation: pop-center 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) 18.0s forwards; }
+        @keyframes pop-center { 100% { transform: scale(1.5); } }
+
+        /* Animated Glowing Text */
+        .happy-birthday { font-size: 4.5rem; font-weight: bold; text-align: center; margin-top: 20px; margin-bottom: 20px; background: linear-gradient(to right, #ff80ab, #ff4081, #f50057, #ffb6c1, #ff80ab); background-size: 200% auto; color: transparent; -webkit-background-clip: text; background-clip: text; animation: gradientShift 3s linear infinite, bounce 2s ease-in-out infinite alternate; z-index: 10; text-shadow: 0px 10px 20px rgba(0,0,0,0.2); }
+        @media (max-width: 600px) { .happy-birthday { font-size: 3rem; margin-top: 40px; } }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+        @keyframes bounce { 0% { transform: translateY(0px); } 100% { transform: translateY(-15px); } }
+
+        /* Responsive Wrapper */
+        .scene-container { width: calc(800px * var(--scale)); height: calc(340px * var(--scale)); position: relative; margin: 0 auto 30px auto; z-index: 10; }
+        .table-scene-wrapper { width: 800px; height: 340px; transform: scale(var(--scale)); transform-origin: top left; position: absolute; top: 0; left: 0; }
+
+        /* --- THE PARTY TABLE --- */
+        .table-leg { position: absolute; bottom: 0; width: 25px; height: 15px; background: #4e342e; border-radius: 2px; } .tl-left { left: 80px; } .tl-right { right: 80px; }
+        .table-surface { position: absolute; bottom: 15px; left: 0; width: 800px; height: 15px; background: linear-gradient(to right, #6d4c41, #8d6e63, #6d4c41); border-radius: 10px; box-shadow: 0 15px 20px rgba(0,0,0,0.5); z-index: 2; }
+        .table-cloth { position: absolute; bottom: 5px; left: 10px; width: 780px; height: 15px; background: #ffffff; border-radius: 0 0 10px 10px; z-index: 3; box-shadow: 0 5px 8px rgba(0,0,0,0.2); }
+        .table-cloth::before { content: ''; position: absolute; top: -15px; left: -10px; width: 800px; height: 15px; background: #ffffff; border-radius: 5px 5px 0 0; }
+
+        /* --- CUPCAKES --- */
+        .cupcakes-group { position: absolute; bottom: 30px; width: 140px; height: 60px; z-index: 10; } .cg-left { left: 20px; } .cg-right { left: 640px; }
+        .mini-cupcake { position: absolute; width: 36px; height: 45px; } .mc-base { position: absolute; bottom: 0; left: 6px; width: 24px; height: 18px; background: #ffb74d; clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%); background-image: repeating-linear-gradient(to right, transparent, transparent 4px, rgba(0,0,0,0.1) 4px, rgba(0,0,0,0.1) 6px); }
+        .mc-icing { position: absolute; bottom: 16px; left: 2px; width: 32px; height: 26px; border-radius: 50% 50% 10% 10%; box-shadow: inset 0 4px 6px rgba(255,255,255,0.4), 0 3px 5px rgba(0,0,0,0.2); }
+        .mc-icing::after { content: ''; position: absolute; top: -4px; left: 12px; width: 8px; height: 8px; background: #e91e63; border-radius: 50%; box-shadow: inset -1px -1px 2px rgba(0,0,0,0.3); }
+        .cp1 { left: 0; bottom: 0; z-index: 1; } .cp1 .mc-icing { background: #ff80ab; } .cp2 { left: 45px; bottom: 0; z-index: 1;} .cp2 .mc-icing { background: #00bcd4; } .cp3 { left: 90px; bottom: 0; z-index: 1;} .cp3 .mc-icing { background: #fff59d; } .cp4 { left: 22px; bottom: -12px; z-index: 2;} .cp4 .mc-icing { background: #ce93d8; } .cp5 { left: 68px; bottom: -12px; z-index: 2;} .cp5 .mc-icing { background: #f48fb1; }
+        .cg-right .cp1 .mc-icing { background: #ffcc80; } .cg-right .cp2 .mc-icing { background: #bcaaa4; } .cg-right .cp3 .mc-icing { background: #81c784; } .cg-right .cp4 .mc-icing { background: #f48fb1; } .cg-right .cp5 .mc-icing { background: #b2dfdb; }
+
+        /* --- MARSHMALLOW BOWL --- */
+        .marshmallow-bowl { position: absolute; bottom: 30px; left: 190px; width: 90px; height: 60px; z-index: 15; } .mb-glass { position: absolute; bottom: 0; left: 0; width: 90px; height: 40px; background: rgba(255,255,255,0.25); border: 2px solid rgba(255,255,255,0.6); border-radius: 5px 5px 45px 45px; z-index: 10; backdrop-filter: blur(2px); box-shadow: inset 0 -5px 10px rgba(0,0,0,0.1), 0 4px 6px rgba(0,0,0,0.3); } .msh { position: absolute; width: 18px; height: 22px; background: #fff; border-radius: 8px; box-shadow: inset -2px -2px 4px rgba(0,0,0,0.1), 0 2px 3px rgba(0,0,0,0.2); } .msh-p { background: #f8bbd0; } .msh-b { background: #b3e5fc; }
+        .msh1 { bottom: 25px; left: 10px; transform: rotate(15deg); z-index: 8;} .msh2 { bottom: 20px; left: 25px; transform: rotate(-20deg); z-index: 11;} .msh3 { bottom: 32px; left: 40px; transform: rotate(45deg); z-index: 7;} .msh4 { bottom: 28px; left: 55px; transform: rotate(-10deg); z-index: 12;} .msh5 { bottom: 15px; left: 15px; transform: rotate(60deg); z-index: 6;} .msh6 { bottom: 18px; left: 60px; transform: rotate(-50deg); z-index: 11;} .msh7 { bottom: 38px; left: 25px; transform: rotate(10deg); z-index: 6;} .msh8 { bottom: 36px; left: 50px; transform: rotate(-30deg); z-index: 8;}
+
+        /* --- CANDIES PILE --- */
+        .candies-pile { position: absolute; bottom: 30px; left: 520px; width: 100px; height: 70px; z-index: 15; } .lollipop { position: absolute; bottom: 5px; width: 4px; height: 50px; background: #fff; border-radius: 2px; box-shadow: 1px 1px 2px rgba(0,0,0,0.2); } .lollipop::after { content: ''; position: absolute; top: -25px; left: -16px; width: 36px; height: 36px; border-radius: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.3); } .lp1 { left: 30px; transform: rotate(-20deg); z-index: 5; } .lp1::after { background: repeating-radial-gradient(circle, #e91e63, #e91e63 5px, #fff 5px, #fff 10px); } .lp2 { left: 60px; transform: rotate(15deg); z-index: 4; } .lp2::after { background: repeating-radial-gradient(circle, #00bcd4, #00bcd4 5px, #fff 5px, #fff 10px); } .lp3 { left: 45px; transform: rotate(40deg); bottom: -5px; z-index: 3; } .lp3::after { background: repeating-radial-gradient(circle, #ffeb3b, #ffeb3b 5px, #ff9800 5px, #ff9800 10px); }
+        .wrapped-candy { position: absolute; width: 26px; height: 16px; border-radius: 8px; box-shadow: inset -2px -2px 4px rgba(0,0,0,0.2), 0 3px 5px rgba(0,0,0,0.3); z-index: 6; } .wrapped-candy::before, .wrapped-candy::after { content: ''; position: absolute; width: 0; height: 0; border-top: 8px solid transparent; border-bottom: 8px solid transparent; top: 0px; } .wrapped-candy::before { border-right: 12px solid; left: -10px; } .wrapped-candy::after { border-left: 12px solid; right: -10px; } .wc1 { bottom: 0; left: 10px; transform: rotate(20deg); background: #ff4081; } .wc1::before { border-right-color: #ff4081; } .wc1::after { border-left-color: #ff4081; } .wc2 { bottom: 8px; left: 45px; transform: rotate(-15deg); background: #4caf50; z-index: 7;} .wc2::before { border-right-color: #4caf50; } .wc2::after { border-left-color: #4caf50; } .wc3 { bottom: 2px; left: 75px; transform: rotate(45deg); background: #ff9800; } .wc3::before { border-right-color: #ff9800; } .wc3::after { border-left-color: #ff9800; }
+
+        /* --- BIG, FLOWERY CAKE --- */
+        .cake { position: absolute; bottom: 30px; left: 300px; width: 200px; height: 240px; z-index: 10; }
+        .plate { width: 240px; height: 20px; background: #e0e0e0; border-radius: 50%; position: absolute; bottom: 0; left: -20px; box-shadow: 0 8px 15px rgba(0,0,0,0.5); }
+        .tier-bottom { width: 190px; height: 80px; background: #f8bbd0; border-radius: 10px; position: absolute; bottom: 10px; left: 5px; box-shadow: inset -10px 0 15px rgba(0,0,0,0.1); }
+        .tier-bottom::after { content: ''; width: 190px; height: 18px; background: #f48fb1; position: absolute; bottom: 0; border-radius: 0 0 10px 10px; }
+        .tier-top { width: 140px; height: 70px; background: #f06292; border-radius: 10px; position: absolute; bottom: 90px; left: 30px; box-shadow: inset -8px 0 15px rgba(0,0,0,0.1); }
+        .icing-top { width: 140px; height: 20px; background: #ffffff; border-radius: 10px 10px 5px 5px; position: absolute; top: 0; left: 0; z-index: 2; }
+        .drip { width: 18px; background: #ffffff; border-radius: 15px; position: absolute; top: 10px; z-index: 2; transform-origin: top; animation: melt 2s ease-in-out infinite alternate; }
+        .drip.d1 { height: 40px; left: 15px; animation-delay: 0s; } .drip.d2 { height: 25px; left: 45px; animation-delay: 0.5s; } .drip.d3 { height: 45px; left: 80px; animation-delay: 1.2s; } .drip.d4 { height: 20px; left: 110px; animation-delay: 0.8s; }
+        @keyframes melt { 0% { transform: scaleY(1); } 100% { transform: scaleY(1.4); } }
+        .vine { position: absolute; border-bottom: 4px solid #4caf50; border-radius: 50%; z-index: 4; } .vine.v1 { width: 190px; height: 40px; bottom: 20px; left: 5px; } .vine.v2 { width: 140px; height: 30px; bottom: 90px; left: 30px; }
+        .cake-leaf { position: absolute; width: 14px; height: 14px; background: #8bc34a; border-radius: 0 50% 0 50%; z-index: 4; box-shadow: inset -2px -2px 4px rgba(0,0,0,0.2); } .cl1 { bottom: 35px; left: 30px; transform: rotate(30deg); } .cl2 { bottom: 25px; left: 85px; transform: rotate(-20deg); } .cl3 { bottom: 40px; left: 150px; transform: rotate(45deg); } .cl4 { bottom: 100px; left: 50px; transform: rotate(15deg); } .cl5 { bottom: 105px; left: 110px; transform: rotate(-40deg); }
+        .cake-flower { position: absolute; width: 22px; height: 22px; border-radius: 50%; z-index: 5; box-shadow: inset -3px -3px 5px rgba(0,0,0,0.2), 0 2px 4px rgba(0,0,0,0.3); } .cake-flower::after { content: ''; position: absolute; width: 10px; height: 10px; border: 3px solid; border-radius: 50%; top: 3px; left: 3px; }
+        .cf-pink { background: #c2185b; } .cf-pink::after { border-color: #ff4081; } .cf-yellow { background: #fbc02d; } .cf-yellow::after { border-color: #ffeb3b; } .cf-purple { background: #7b1fa2; } .cf-purple::after { border-color: #e040fb; } .cf-blue { background: #0288d1; } .cf-blue::after { border-color: #00bcd4; }
+        .cf1 { bottom: 95px; left: 35px; } .cf2 { bottom: 105px; left: 85px; } .cf3 { bottom: 95px; left: 135px; } .cf4 { bottom: 25px; left: 10px; } .cf5 { bottom: 15px; left: 60px; } .cf6 { bottom: 35px; left: 95px; } .cf7 { bottom: 15px; left: 135px; } .cf8 { bottom: 30px; left: 175px; }
+        .candle { width: 12px; height: 45px; background: repeating-linear-gradient(45deg, #ffffff, #ffffff 5px, #f44336 5px, #f44336 10px); position: absolute; bottom: 160px; left: 94px; border-radius: 3px; box-shadow: 2px 2px 5px rgba(0,0,0,0.2); }
+        .flame { width: 20px; height: 20px; background: #ffc107; border-radius: 50% 0 50% 50%; position: absolute; bottom: 208px; left: 90px; transform: rotate(-45deg); animation: flicker 0.6s ease-in-out infinite alternate; }
+        @keyframes flicker { 0%, 100% { transform: rotate(-45deg) scale(0.9); opacity: 0.9; box-shadow: 0 0 10px #ffc107; } 50% { transform: rotate(-45deg) scale(1.1); opacity: 1; box-shadow: 0 0 20px #ff9800, 0 0 30px #ffeb3b; } }
+        .orbit-center { position: absolute; top: 100px; left: 100px; width: 0; height: 0; z-index: 20; } .butterfly-wrap { position: absolute; } .bw1 { animation: orbit1 8s linear infinite; } .bw2 { animation: orbit2 12s linear infinite; }
+        @keyframes orbit1 { 0% { transform: rotate(0deg) translateX(160px) translateY(-30px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(160px) translateY(-30px) rotate(-360deg); } }
+        @keyframes orbit2 { 0% { transform: rotate(180deg) translateX(180px) translateY(40px) rotate(-180deg); } 100% { transform: rotate(540deg) translateX(180px) translateY(40px) rotate(-540deg); } }
+        .butterfly { position: relative; width: 24px; height: 20px; } .wing { position: absolute; top: 0; width: 12px; height: 18px; border-radius: 50% 50% 10% 50%; opacity: 0.9; } .wing.left { left: 0; transform-origin: right center; animation: flap 0.15s infinite alternate; } .wing.right { right: 0; border-radius: 50% 50% 50% 10%; transform-origin: left center; animation: flap 0.15s infinite alternate reverse; }
+        .b-blue .wing { background: #00bcd4; box-shadow: inset 0 0 5px #006064; } .b-purple .wing { background: #ab47bc; box-shadow: inset 0 0 5px #4a148c; }
+        @keyframes flap { 0% { transform: scaleX(1); } 100% { transform: scaleX(0.1); } }
+
+        /* --- FALLING FLOWERS ANIMATION --- */
+        .falling-flower { position: fixed; top: -50px; opacity: 0.9; animation: fall-flower linear infinite; z-index: 1; pointer-events: none; user-select: none; filter: drop-shadow(0 0 5px rgba(255,255,255,0.3)); }
+        @keyframes fall-flower { 0% { transform: translateY(-20px) rotate(0deg) translateX(0px); opacity: 1; } 50% { transform: translateY(50vh) rotate(180deg) translateX(30px); opacity: 0.9; } 100% { transform: translateY(105vh) rotate(360deg) translateX(-30px); opacity: 0; } }
+
+        /* --- BUTTONS --- */
+        .btn-container { display: flex; gap: 15px; z-index: 20; flex-wrap: wrap; justify-content: center; max-width: 900px;}
+        .btn { padding: 15px 25px; font-size: 1rem; font-weight: bold; color: white; border: none; border-radius: 30px; cursor: pointer; transition: transform 0.2s; animation: pulse 2s infinite; }
+        .btn-letter { background: linear-gradient(45deg, #ff4081, #f50057); box-shadow: 0 5px 15px rgba(245, 0, 87, 0.4); }
+        .btn-photo { background: linear-gradient(45deg, #00bcd4, #0288d1); box-shadow: 0 5px 15px rgba(0, 188, 212, 0.4); animation-delay: 0.5s; }
+        .btn-fireworks { background: linear-gradient(45deg, #673ab7, #3f51b5); box-shadow: 0 5px 15px rgba(103, 58, 183, 0.4); animation-delay: 1s; }
+        .btn-drone { background: linear-gradient(45deg, #111, #444); box-shadow: 0 5px 15px rgba(150, 150, 150, 0.4); animation-delay: 1.5s; border: 1px solid #666; }
+        .btn:hover { transform: scale(1.1); }
+        @media (max-width: 600px) { .btn-container { flex-direction: column; gap: 10px; } .btn { padding: 12px 20px; font-size: 0.9rem; } }
+
+        /* --- MODALS --- */
+        .modal { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #111; z-index: 999; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; padding-top: 60px; padding-bottom: 80px; opacity: 1; transition: opacity 0.5s ease; }
+        .modal.hidden { opacity: 0; pointer-events: none; }
+        
+        /* FIX: Flashlight Sized down to 80px / 200px */
+        .flashlight-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000000; pointer-events: none; -webkit-mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 0px, transparent 80px, black 200px); mask-image: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 0px, transparent 80px, black 200px); z-index: 1000; }
+        
+        .close-btn { position: fixed; top: 20px; right: 20px; background: none; border: none; color: white; font-size: 2.5rem; cursor: pointer; z-index: 1001; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+
+        /* --- FIREWORKS & DRONE CANVAS MODALS --- */
+        #fireworks-modal, #drone-modal { background: #050510; padding: 0; justify-content: center; align-items: center; overflow: hidden; }
+        #fireworks-canvas, #drone-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
+        #drone-modal { background: #020205; } /* Darker sky for drones */
+
+        /* Letter Content Area */
+        .letter-content { position: relative; background: #ffe4e1; padding: 40px 30px; border-radius: 15px; width: 85%; max-width: 600px; color: #880e4f; font-family: 'Georgia', serif; font-size: 1.15rem; line-height: 1.8; box-shadow: 0 0 30px rgba(255, 105, 180, 0.3); text-align: left; z-index: 10; margin-bottom: 20px; }
+        .letter-content h2 { color: #d81b60; margin-top: 10px; text-align: center; font-size: 2rem;}
+        .letter-content p { margin-bottom: 20px; text-indent: 20px; }
+        @media (max-width: 600px) { .letter-content { padding: 30px 20px; width: 85%; font-size: 1rem; } .letter-content h2 { font-size: 1.5rem; } }
+
+        /* Photo Gallery Area */
+        .gallery-content { position: relative; width: 90%; max-width: 1000px; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; z-index: 10; padding-bottom: 50px; }
+        .gallery-content h2 { width: 100%; text-align: center; color: #fff; font-size: 3rem; margin-bottom: 30px; text-shadow: 0 0 15px rgba(0,255,255,0.5);}
+        .photo-frame { width: 280px; height: 280px; background: #333; border: 8px solid #fff; border-bottom: 25px solid #fff; border-radius: 5px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; overflow: hidden; transition: transform 0.3s; }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+        .photo-frame span { color: #aaa; font-style: italic; position: absolute; }
+        .photo-frame:nth-child(even) { transform: rotate(3deg); } .photo-frame:nth-child(odd) { transform: rotate(-3deg); }
+        @media (max-width: 600px) { .gallery-content h2 { font-size: 2rem; } .photo-frame { width: 240px; height: 240px; } }
+
+        /* Grand Bouquet Inside Letter */
+        .grand-bouquet { position: relative; width: 150px; height: 230px; margin: 0 auto 30px auto; animation: sway 4s ease-in-out infinite alternate; transform-origin: bottom center; }
+        .wrapper-back { position: absolute; bottom: 0; left: 5px; width: 140px; height: 130px; background: #ffffff; clip-path: polygon(0 0, 100% 0, 65% 100%, 35% 100%); border-radius: 5px; box-shadow: inset 0 20px 20px rgba(255,182,193,0.2); }
+        .wrapper-front { position: absolute; bottom: 0; left: 5px; width: 140px; height: 80px; background: rgba(255, 255, 255, 0.95); clip-path: polygon(10% 0, 90% 0, 65% 100%, 35% 100%); z-index: 20; border-top: 1px solid #fce4ec; }
+        .wrapper-bow { position: absolute; bottom: 35px; left: 55px; width: 40px; height: 12px; background: #c2185b; border-radius: 10px; z-index: 25; } .wrapper-bow::before, .wrapper-bow::after { content: ''; position: absolute; width: 25px; height: 25px; background: #c2185b; border-radius: 50% 50% 0 50%; top: -12px; z-index: -1; } .wrapper-bow::before { left: -15px; transform: rotate(-45deg); } .wrapper-bow::after { right: -15px; border-radius: 50% 50% 50% 0; transform: rotate(45deg); }
+        .flowers-container { position: absolute; top: 0; left: 0; width: 150px; height: 140px; z-index: 10; } .lily-mini { position: absolute; width: 60px; height: 60px; } .lily-petal { position: absolute; width: 14px; height: 45px; border-radius: 100% 100% 10% 10%; top: 0; left: 23px; transform-origin: bottom center; } .lily-mini.pink1 .lily-petal { background: linear-gradient(to top, #d81b60, #f8bbd0); } .lily-mini.pink2 .lily-petal { background: linear-gradient(to top, #ad1457, #fce4ec); } .lily-mini.pink3 .lily-petal { background: linear-gradient(to top, #e91e63, #ffc0cb); } .p1 { transform: rotate(0deg); } .p2 { transform: rotate(60deg); } .p3 { transform: rotate(120deg); } .p4 { transform: rotate(180deg); } .p5 { transform: rotate(240deg); } .p6 { transform: rotate(300deg); } .lily-center { position: absolute; width: 10px; height: 10px; background: #ffeb3b; border-radius: 50%; top: 40px; left: 25px; z-index: 5; } .rose { position: absolute; width: 26px; height: 26px; background: #ff4081; border-radius: 50%; box-shadow: inset -4px -4px 8px rgba(0,0,0,0.2), 0 2px 5px rgba(0,0,0,0.2); } .rose::before { content: ''; position: absolute; width: 14px; height: 14px; border: 2px solid #f50057; border-radius: 50%; top: 3px; left: 3px; border-right-color: transparent; transform: rotate(45deg); } .rose::after { content: ''; position: absolute; width: 6px; height: 6px; border: 2px solid #c2185b; border-radius: 50%; top: 8px; left: 8px; border-bottom-color: transparent; transform: rotate(-45deg); } .daisy { position: absolute; width: 24px; height: 24px; } .daisy-center { position: absolute; width: 10px; height: 10px; background: #ffeb3b; border-radius: 50%; top: 7px; left: 7px; z-index: 2; } .daisy-petals { position: absolute; width: 6px; height: 24px; background: #fff0f5; left: 9px; top: 0; border-radius: 3px; } .daisy-petals.pa { transform: rotate(0deg); } .daisy-petals.pb { transform: rotate(90deg); } .daisy::before, .daisy::after { content: ''; position: absolute; width: 6px; height: 24px; background: #fff0f5; left: 9px; top: 0; border-radius: 3px; } .daisy::before { transform: rotate(45deg); } .daisy::after { transform: rotate(135deg); } .tulip { position: absolute; width: 16px; height: 22px; } .tulip-center { position: absolute; width: 10px; height: 22px; background: #e91e63; border-radius: 50% 50% 20% 20%; left: 3px; top: 0; z-index: 2; } .tulip-left { position: absolute; width: 10px; height: 18px; background: #c2185b; border-radius: 50% 50% 20% 20%; left: 0; top: 4px; transform: rotate(-15deg); } .tulip-right { position: absolute; width: 10px; height: 18px; background: #c2185b; border-radius: 50% 50% 20% 20%; right: 0; top: 4px; transform: rotate(15deg); } .filler { position: absolute; width: 4px; height: 4px; background: #ffffff; border-radius: 50%; box-shadow: 8px -5px 0 -1px #fff, -6px -6px 0 -1px #fff, 0 -10px 0 0 #fff, 10px 5px 0 -1px #fff, -8px 4px 0 -1px #fff; }
+
+        /* --- FOOTER SECTION --- */
+        .footer { position: fixed; bottom: 5px; left: 0; width: 100%; text-align: center; font-size: 10px; color: lightgrey; font-family: sans-serif; z-index: 100; pointer-events: none; opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+    <!-- AUDIO PLAYER -->
+    <audio id="bday-audio" src="bday.mp3"></audio>
+
+    <!-- ========================================== -->
+    <!-- TAP TO START SCREEN (Unlocks Audio)        -->
+    <!-- ========================================== -->
+    <div id="start-screen">
+        <button class="start-btn">Tap to Open</button>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- INTRO SEQUENCE: MESSAGES & FLOWER -->
+    <!-- ========================================== -->
+    <div id="intro-screen">
+        <div class="intro-msg msg1">Happy Birthday to the most beautiful and amazing girl in my life</div>
+        <div class="intro-msg msg2">This little website is just a small surprise to remind you how special you are to me.</div>
+        <div class="intro-msg msg3">I love you more than words can explain.<br>Enjoy your special day, my birthday girl.</div>
+        <!-- Massive Flower -->
+        <div class="big-flower-wrapper">
+            <div class="big-petal bp1"></div><div class="big-petal bp2"></div><div class="big-petal bp3"></div><div class="big-petal bp4"></div>
+            <div class="big-petal bp5"></div><div class="big-petal bp6"></div><div class="big-petal bp7"></div><div class="big-petal bp8"></div>
+            <div class="big-center"></div>
+        </div>
+    </div>
+
+
+    <!-- Greeting Text -->
+    <h1 class="happy-birthday">HAPPY BIRTHDAY!</h1>
+
+    <!-- Scene Container (Table, Cake, Candies) -->
+    <div class="scene-container">
+        <div class="table-scene-wrapper">
+            <!-- Table Background -->
+            <div class="table-leg tl-left"></div><div class="table-leg tl-right"></div>
+            <div class="table-surface"></div><div class="table-cloth"></div>
+
+            <!-- Left Cupcakes -->
+            <div class="cupcakes-group cg-left">
+                <div class="mini-cupcake cp1"><div class="mc-base"></div><div class="mc-icing"></div></div>
+                <div class="mini-cupcake cp2"><div class="mc-base"></div><div class="mc-icing"></div></div>
+                <div class="mini-cupcake cp3"><div class="mc-base"></div><div class="mc-icing"></div></div>
+                <div class="mini-cupcake cp4"><div class="mc-base"></div><div class="mc-icing"></div></div>
+                <div class="mini-cupcake cp5"><div class="mc-base"></div><div class="mc-icing"></div></div>
+            </div>
+
+            <!-- Marshmallow Bowl -->
+            <div class="marshmallow-bowl">
+                <div class="msh msh-p msh1"></div><div class="msh msh2"></div><div class="msh msh-b msh3"></div><div class="msh msh4"></div>
+                <div class="msh msh5"></div><div class="msh msh-p msh6"></div><div class="msh msh-b msh7"></div><div class="msh msh8"></div>
+                <div class="mb-glass"></div>
+            </div>
+
+            <!-- Flowery Center Cake -->
+            <div class="cake">
+                <div class="plate"></div><div class="tier-bottom"></div>
+                <div class="vine v1"></div><div class="cake-leaf cl1"></div><div class="cake-leaf cl2"></div><div class="cake-leaf cl3"></div>
+                <div class="cake-flower cf-pink cf4"></div><div class="cake-flower cf-yellow cf5"></div><div class="cake-flower cf-purple cf6"></div><div class="cake-flower cf-blue cf7"></div><div class="cake-flower cf-pink cf8"></div>
+                
+                <div class="tier-top">
+                    <div class="icing-top"></div><div class="drip d1"></div><div class="drip d2"></div><div class="drip d3"></div><div class="drip d4"></div>
+                </div>
+                <div class="vine v2"></div><div class="cake-leaf cl4"></div><div class="cake-leaf cl5"></div>
+                <div class="cake-flower cf-yellow cf1"></div><div class="cake-flower cf-pink cf2"></div><div class="cake-flower cf-purple cf3"></div>
+                <div class="candle"></div><div class="flame"></div>
+
+                <!-- Flying Butterflies -->
+                <div class="orbit-center">
+                    <div class="butterfly-wrap bw1"><div class="butterfly b-blue"><div class="wing left"></div><div class="wing right"></div></div></div>
+                    <div class="butterfly-wrap bw2"><div class="butterfly b-purple"><div class="wing left"></div><div class="wing right"></div></div></div>
+                </div>
+            </div>
+
+            <!-- Candies Pile -->
+            <div class="candies-pile">
+                <div class="lollipop lp1"></div><div class="lollipop lp2"></div><div class="lollipop lp3"></div>
+                <div class="wrapped-candy wc1"></div><div class="wrapped-candy wc2"></div><div class="wrapped-candy wc3"></div>
+            </div>
+
+            <!-- Right Cupcakes -->
+            <div class="cupcakes-group cg-right">
+                <div class="mini-cupcake cp1"><div class="mc-base"></div><div class="mc-icing"></div></div>
+                <div class="mini-cupcake cp2"><div class="mc-base"></div><div class="mc-icing"></div></div>
+                <div class="mini-cupcake cp3"><div class="mc-base"></div><div class="mc-icing"></div></div>
+                <div class="mini-cupcake cp4"><div class="mc-base"></div><div class="mc-icing"></div></div>
+                <div class="mini-cupcake cp5"><div class="mc-base"></div><div class="mc-icing"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="btn-container">
+        <button id="open-letter-btn" class="btn btn-letter">Read</button>
+        <button id="open-photo-btn" class="btn btn-photo">View</button>
+        <button id="open-fireworks-btn" class="btn btn-fireworks">Watch</button>
+        <button id="open-drone-btn" class="btn btn-drone">Show</button>
+    </div>
+
+    <!-- The Small Footer text -->
+    <div class="footer">created by: nizel jhen d. paspe</div>
+
+    <!-- ========================================== -->
+    <!-- WINDOW 1: LETTER -->
+    <!-- ========================================== -->
+    <div id="letter-modal" class="modal hidden">
+        <button class="close-btn" id="close-letter-btn">✖</button>
+        <div class="letter-content">
+            <div class="grand-bouquet">
+                <div class="wrapper-back"></div>
+                <div class="flowers-container">
+                    <div class="lily-mini pink1" style="top: -5px; left: 10px; transform: scale(0.6) rotate(-20deg);"><div class="lily-petal p1"></div><div class="lily-petal p2"></div><div class="lily-petal p3"></div><div class="lily-petal p4"></div><div class="lily-petal p5"></div><div class="lily-petal p6"></div><div class="lily-center"></div></div>
+                    <div class="lily-mini pink2" style="top: 0px; left: 80px; transform: scale(0.65) rotate(25deg);"><div class="lily-petal p1"></div><div class="lily-petal p2"></div><div class="lily-petal p3"></div><div class="lily-petal p4"></div><div class="lily-petal p5"></div><div class="lily-petal p6"></div><div class="lily-center"></div></div>
+                    <div class="lily-mini pink3" style="top: 25px; left: 45px; transform: scale(0.7) rotate(5deg);"><div class="lily-petal p1"></div><div class="lily-petal p2"></div><div class="lily-petal p3"></div><div class="lily-petal p4"></div><div class="lily-petal p5"></div><div class="lily-petal p6"></div><div class="lily-center"></div></div>
+                    <div class="rose" style="top: 50px; left: 20px;"></div><div class="rose" style="top: 55px; left: 70px;"></div><div class="rose" style="top: 45px; left: 100px;"></div><div class="rose" style="top: 80px; left: 45px; z-index: 15;"></div>
+                    <div class="daisy" style="top: 0px; left: 50px;"><div class="daisy-petals pa"></div><div class="daisy-petals pb"></div><div class="daisy-center"></div></div>
+                    <div class="daisy" style="top: 85px; left: 10px; transform: scale(0.9);"><div class="daisy-petals pa"></div><div class="daisy-petals pb"></div><div class="daisy-center"></div></div>
+                    <div class="daisy" style="top: 80px; left: 110px; transform: scale(0.8);"><div class="daisy-petals pa"></div><div class="daisy-petals pb"></div><div class="daisy-center"></div></div>
+                    <div class="tulip" style="top: 25px; left: 80px; transform: rotate(15deg);"><div class="tulip-left"></div><div class="tulip-center"></div><div class="tulip-right"></div></div>
+                    <div class="tulip" style="top: 35px; left: 25px; transform: rotate(-15deg);"><div class="tulip-left"></div><div class="tulip-center"></div><div class="tulip-right"></div></div>
+                    <div class="filler" style="top: 25px; left: 115px;"></div><div class="filler" style="top: 85px; left: 85px; z-index: 16;"></div><div class="filler" style="top: 60px; left: 45px;"></div>
+                </div>
+                <div class="wrapper-front"></div><div class="wrapper-bow"></div>
+            </div>
+            <h2>To my wife</h2>
+            <p>Happy birthday laloveee! Since I can’t celebrate with you in person because of my exam schedule, I created this website for your special day. Just like this flashlight that reveals words in the dark, you bring light and warmth into my life. I hope your birthday is as beautiful, sweet, and vibrant as these blooming flowers.</p>
+            <p>When I think about the future, I just hope it's filled with more days exactly like the ones I spend with you. I hope this year brings you all the success, happiness, and peace you truly deserve. Always remember that I love you just the way you are and I love everything about you.</p>
+            <p>I know I annoy you sometimes and there were moments when I even made you cry, but please remember that I will never leave you like you once feared. I promise to always be your safe space, your biggest supporter, and the one who reminds you how amazing you are whenever you forget.</p>
+            <p style="text-align: center; font-weight: bold; margin-top: 40px;">With all my love, forever and always.</p>
+        </div>
+        <div class="flashlight-overlay" id="overlay-letter"></div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- WINDOW 2: PHOTO GALLERY                    -->
+    <!-- ========================================== -->
+    <div id="photo-modal" class="modal hidden">
+        <button class="close-btn" id="close-photo-btn">✖</button>
+        <div class="gallery-content">
+            <h2>Memories</h2>
+            <div class="photo-frame"><img src="us1.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="us2.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="us3.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="us4.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="us5.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="us6.jpg" alt="Memory"></div>
+             <div class="photo-frame"><img src="us7.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="8.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="9.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="10.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="11.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="12.jpg" alt="Memory"></div>
+             <div class="photo-frame"><img src="13.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="14.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="15.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="16.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="17.jpg" alt="Memory"></div>
+            <div class="photo-frame"><img src="18.jpg" alt="Memory"></div>
+        </div>
+        <div class="flashlight-overlay" id="overlay-photo"></div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- WINDOW 3: FIREWORKS                        -->
+    <!-- ========================================== -->
+    <div id="fireworks-modal" class="modal hidden">
+        <button class="close-btn" id="close-fireworks-btn">✖</button>
+        <canvas id="fireworks-canvas"></canvas>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- WINDOW 4: NEW DRONE SHOW                   -->
+    <!-- ========================================== -->
+    <div id="drone-modal" class="modal hidden">
+        <button class="close-btn" id="close-drone-btn">✖</button>
+        <canvas id="drone-canvas"></canvas>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // --- System Logic: Start Screen & Audio Player ---
+        const startScreen = document.getElementById('start-screen');
+        const introScreen = document.getElementById('intro-screen');
+        const bdayMusic = document.getElementById('bday-audio');
+
+        // When the user taps the screen...
+        startScreen.addEventListener('click', () => {
+            // 1. Hide the Start Screen
+            startScreen.style.display = 'none';
+            
+            // 2. Play and immediately pause the audio (This tells the browser "The user clicked, audio is allowed now!")
+            bdayMusic.play().then(() => {
+                bdayMusic.pause();
+                bdayMusic.currentTime = 0;
+            }).catch(e => console.log("Audio unlock failed:", e));
+
+            // 3. Wait the exact 21 seconds for the messages & big flower to finish
+            setTimeout(() => {
+                introScreen.classList.add('intro-fade-out');
+                
+                // Wait for the fade out to disappear completely, then play the music!
+                setTimeout(() => { 
+                    introScreen.remove(); 
+                    bdayMusic.play(); 
+                }, 1500);
+            }, 21000); 
+        });
+
+      
+        // --- Generate Falling Flowers ---
+        const fallingFlowers =['🌸', '🌼', '🌺', '🌷', '🌹', '🌻', '🪷'];
+        for(let i = 0; i < 60; i++) {
+            let flower = document.createElement('div');
+            flower.className = 'falling-flower';
+            flower.innerText = fallingFlowers[Math.floor(Math.random() * fallingFlowers.length)];
+            flower.style.left = Math.random() * 100 + 'vw';
+            flower.style.animationDuration = (Math.random() * 4 + 3) + 's'; 
+            flower.style.animationDelay = Math.random() * 5 + 's';
+            flower.style.fontSize = (Math.random() * 15 + 15) + 'px'; 
+            document.body.appendChild(flower);
+        }
+
+        // --- Buttons & Modals Logic ---
+        const letterModal = document.getElementById('letter-modal');
+        const photoModal = document.getElementById('photo-modal');
+        const fireworksModal = document.getElementById('fireworks-modal');
+        const droneModal = document.getElementById('drone-modal');
+
+        // Stop music when ANY button is clicked
+        document.getElementById('open-letter-btn').addEventListener('click', () => {
+    letterModal.classList.remove('hidden');
+    centerFlashlight(document.getElementById('overlay-letter'));
+});
+
+document.getElementById('open-photo-btn').addEventListener('click', () => {
+    photoModal.classList.remove('hidden');
+    centerFlashlight(document.getElementById('overlay-photo'));
+});
+
+document.getElementById('open-fireworks-btn').addEventListener('click', () => {
+    fireworksModal.classList.remove('hidden');
+    startFireworks();
+});
+
+document.getElementById('open-drone-btn').addEventListener('click', () => {
+    droneModal.classList.remove('hidden');
+    startDrones();
+});
+
+        document.getElementById('close-letter-btn').addEventListener('click', () => letterModal.classList.add('hidden'));
+        document.getElementById('close-photo-btn').addEventListener('click', () => photoModal.classList.add('hidden'));
+        document.getElementById('close-fireworks-btn').addEventListener('click', () => { fireworksModal.classList.add('hidden'); stopFireworks(); });
+        document.getElementById('close-drone-btn').addEventListener('click', () => { droneModal.classList.add('hidden'); stopDrones(); });
+
+        function centerFlashlight(overlay) { overlay.style.setProperty('--x', (window.innerWidth / 2) + 'px'); overlay.style.setProperty('--y', (window.innerHeight / 2) + 'px'); }
+
+        const moveFlashlight = (e) => {
+            let x = e.clientX || (e.touches && e.touches[0].clientX);
+            let y = e.clientY || (e.touches && e.touches[0].clientY);
+            if (!letterModal.classList.contains('hidden')) { document.getElementById('overlay-letter').style.setProperty('--x', x + 'px'); document.getElementById('overlay-letter').style.setProperty('--y', y + 'px'); }
+            if (!photoModal.classList.contains('hidden')) { document.getElementById('overlay-photo').style.setProperty('--x', x + 'px'); document.getElementById('overlay-photo').style.setProperty('--y', y + 'px'); }
+        };
+        document.addEventListener('mousemove', moveFlashlight);
+        document.addEventListener('touchmove', moveFlashlight, {passive: true});
+
+
+        // ========================================================
+        // --- MASSIVE FIREWORKS & GRAND VOLLEY SYSTEM ---
+        // ========================================================
+        const fCanvas = document.getElementById('fireworks-canvas');
+        const fCtx = fCanvas.getContext('2d');
+        let fCw = fCanvas.width = window.innerWidth;
+        let fCh = fCanvas.height = window.innerHeight;
+        let fFireworks =[], fParticles =[], fAnimId = null, volleyTimer = 0;
+
+        window.addEventListener('resize', () => { fCw = fCanvas.width = window.innerWidth; fCh = fCanvas.height = window.innerHeight; });
+
+        const fwTypes =[
+            { colors:['#ff4081', '#ffffff'], count: 200, speed: 12, grav: 0.05, decay: 0.015 },
+            { colors:['#ffd700', '#ffaa00'], count: 250, speed: 10, grav: 0.15, decay: 0.008 },
+            { colors:['#00bcd4', '#3f51b5'], count: 150, speed: 14, grav: 0.1, decay: 0.02 },
+            { colors:['#ffffff'], count: 120, speed: 12, grav: 0.05, decay: 0.02, strobe: true },
+            { colors:['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'], count: 200, speed: 14, grav: 0.1, decay: 0.015 },
+            { colors:['#f44336', '#ff9800'], count: 180, speed: 11, grav: 0.05, decay: 0.015, ring: true },
+            { colors:['#9c27b0', '#ffd700'], count: 250, speed: 12, grav: 0.12, decay: 0.01 },
+            { colors:['#4caf50', '#8bc34a'], count: 150, speed: 13, grav: 0.08, decay: 0.02 },
+            { colors:['#ff9800', '#ff5722'], count: 100, speed: 18, grav: 0.1, decay: 0.03 },
+            { colors:['#e91e63', '#00bcd4'], count: 150, speed: 10, grav: 0.01, decay: 0.01, float: true }
+        ];
+
+        class FParticle {
+            constructor(x, y, type) {
+                this.x = x; this.y = y; this.type = type;
+                let angle = Math.random() * Math.PI * 2;
+                let speed = type.ring ? type.speed * (0.8 + Math.random() * 0.2) : Math.random() * type.speed;
+                this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed;
+                this.color = type.colors[Math.floor(Math.random() * type.colors.length)];
+                this.alpha = 1; this.decay = type.decay + (Math.random() * 0.005);
+                this.size = (Math.random() * 1.5) + 1.5;
+            }
+            update() {
+                this.vx *= 0.95; this.vy *= 0.95; this.vy += this.type.grav;
+                if(this.type.float) this.vy -= 0.01;
+                this.x += this.vx; this.y += this.vy; this.alpha -= this.decay;
+            }
+            draw(ctx) {
+                ctx.save(); ctx.globalAlpha = (this.type.strobe && Math.random() < 0.5) ? 0 : this.alpha;
+                ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+            }
+        }
+
+        class FShell {
+            constructor(xOverride, yOverride) {
+                this.x = xOverride || Math.random() * fCw; this.y = fCh;
+                this.targetY = yOverride || (fCh * 0.1 + Math.random() * (fCh * 0.4)); 
+                this.vx = (Math.random() - 0.5) * 3; this.vy = -(Math.random() * 4 + 12); this.exploded = false;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy; this.vy += 0.15;
+                if(this.vy >= 0 || this.y <= this.targetY) {
+                    this.exploded = true; let type = fwTypes[Math.floor(Math.random() * fwTypes.length)];
+                    for(let i=0; i<type.count; i++) fParticles.push(new FParticle(this.x, this.y, type));
+                }
+            }
+            draw(ctx) { ctx.fillStyle = 'rgba(255, 255, 255, 0.5)'; ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI*2); ctx.fill(); }
+        }
+
+        function fLoop() {
+            fAnimId = requestAnimationFrame(fLoop);
+            fCtx.globalCompositeOperation = 'source-over'; fCtx.fillStyle = 'rgba(5, 5, 16, 0.2)'; fCtx.fillRect(0, 0, fCw, fCh);
+            fCtx.globalCompositeOperation = 'lighter';
+
+            volleyTimer++;
+            if (volleyTimer > 180) {
+                if (Math.random() > 0.3) {
+                    for(let i=0; i<10; i++) fFireworks.push(new FShell((fCw / 10) * i + (Math.random() * (fCw/10)), fCh * 0.05 + Math.random() * (fCh * 0.3)));
+                }
+                volleyTimer = 0;
+            } else if (Math.random() < 0.04) fFireworks.push(new FShell());
+
+            for(let i = fFireworks.length - 1; i >= 0; i--) { fFireworks[i].update(); fFireworks[i].draw(fCtx); if(fFireworks[i].exploded) fFireworks.splice(i, 1); }
+            for(let i = fParticles.length - 1; i >= 0; i--) { fParticles[i].update(); fParticles[i].draw(fCtx); if(fParticles[i].alpha <= 0) fParticles.splice(i, 1); }
+        }
+        function startFireworks() { if (!fAnimId) fLoop(); }
+        function stopFireworks() { if (fAnimId) { cancelAnimationFrame(fAnimId); fAnimId = null; } fFireworks =[]; fParticles =[]; fCtx.clearRect(0, 0, fCw, fCh); volleyTimer = 0; }
+
+
+        // ========================================================
+        // --- DRONE SHOW SYSTEM ---
+        // ========================================================
+        const dCanvas = document.getElementById('drone-canvas');
+        const dCtx = dCanvas.getContext('2d');
+        let dCw = dCanvas.width = window.innerWidth;
+        let dCh = dCanvas.height = window.innerHeight;
+        let dAnimId = null;
+        let drones =[];
+        let droneState = 0; // 0=Random, 1=Heart, 2=HAPPY, 3=BDAY
+        let droneTimer = 0;
+        
+        window.addEventListener('resize', () => { dCw = dCanvas.width = window.innerWidth; dCh = dCanvas.height = window.innerHeight; });
+
+        // Get coordinates to form words
+        function getTextPoints(text) {
+            const tempCv = document.createElement('canvas'); const tempCtx = tempCv.getContext('2d');
+            tempCv.width = dCw; tempCv.height = dCh;
+            tempCtx.fillStyle = 'white'; tempCtx.font = `bold ${Math.min(dCw/3, 150)}px Arial`;
+            tempCtx.textAlign = 'center'; tempCtx.textBaseline = 'middle';
+            tempCtx.fillText(text, dCw/2, dCh/2);
+            const data = tempCtx.getImageData(0,0,dCw,dCh).data;
+            let points =[];
+            for(let y=0; y<dCh; y+=8) {
+                for(let x=0; x<dCw; x+=8) {
+                    if(data[(y*dCw+x)*4+3] > 128) points.push({x: x, y: y});
+                }
+            }
+            return points;
+        }
+
+        // Get coordinates to form a heart
+        function getHeartPoints(count) {
+            let points =[];
+            let scale = Math.min(dCw, dCh) / 40; // Scale heart based on screen size
+            for(let i=0; i<count; i++) {
+                let t = Math.PI * 2 * (i/count);
+                let x = 16 * Math.pow(Math.sin(t), 3);
+                let y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+                points.push({x: dCw/2 + x*scale, y: dCh/2 + y*scale - 30});
+            }
+            return points;
+        }
+
+        class Drone {
+            constructor() {
+                this.x = Math.random() * dCw;
+                this.y = dCh + Math.random() * 200; // Start below screen
+                this.tx = this.x; this.ty = dCh/2; // Target
+                this.vx = 0; this.vy = 0;
+                this.color = `hsl(${Math.random()*360}, 100%, 70%)`;
+                this.speed = 0.02 + Math.random() * 0.03;
+            }
+            update() {
+                // Move towards target smoothly
+                this.vx += (this.tx - this.x) * this.speed;
+                this.vy += (this.ty - this.y) * this.speed;
+                this.vx *= 0.85; // friction
+                this.vy *= 0.85;
+                this.x += this.vx; this.y += this.vy;
+                
+                // Add a tiny bit of floating hover effect
+                this.y += Math.sin(Date.now() * 0.002 + this.x) * 0.5;
+            }
+            draw(ctx) {
+                ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI*2);
+                ctx.fillStyle = this.color; ctx.shadowBlur = 10; ctx.shadowColor = this.color;
+                ctx.fill(); ctx.shadowBlur = 0; // reset
+            }
+        }
+
+        function setDroneTargets(points) {
+            // Shuffle points so drones cross paths beautifully
+            points.sort(() => Math.random() - 0.5);
+            for(let i=0; i<drones.length; i++) {
+                let p = points[i % points.length];
+                drones[i].tx = p.x; drones[i].ty = p.y;
+                // Make all drones the same color for text, or red for heart
+                if(droneState === 1) drones[i].color = '#ff0055'; // Heart red
+                else if(droneState === 2) drones[i].color = '#00ffff'; // Happy cyan
+                else if(droneState === 3) drones[i].color = '#ffeb3b'; // Bday yellow
+            }
+        }
+
+        function updateDroneSequence() {
+            droneTimer++;
+            if(droneTimer === 10) { droneState = 1; setDroneTargets(getHeartPoints(300)); } // Heart
+            if(droneTimer === 250) { droneState = 2; setDroneTargets(getTextPoints("HAPPY")); } // text
+            if(droneTimer === 500) { droneState = 3; setDroneTargets(getTextPoints("B-DAY")); } // text
+            if(droneTimer === 750) { droneTimer = 0; } // Loop back to heart
+        }
+
+        function dLoop() {
+            dAnimId = requestAnimationFrame(dLoop);
+            dCtx.fillStyle = 'rgba(2, 2, 5, 0.3)'; // Trail effect
+            dCtx.fillRect(0, 0, dCw, dCh);
+            
+            updateDroneSequence();
+            
+            for(let i=0; i<drones.length; i++) {
+                drones[i].update(); drones[i].draw(dCtx);
+            }
+        }
+
+        function startDrones() {
+            if (!dAnimId) {
+                drones =[];
+                for(let i=0; i<300; i++) drones.push(new Drone()); // Spawn 300 drones
+                droneTimer = 0; droneState = 0;
+                dLoop();
+            }
+        }
+        
+        // Fixed Stop Drones Function
+        function stopDrones() {
+            if (dAnimId) { 
+                cancelAnimationFrame(dAnimId); 
+                dAnimId = null; 
+            }
+            drones =
+            fCtx.clearRect(0, 0, fCw, fCh); 
+            volleyTimer = 0; // Reset the grand finale timer
+        }
+
+    </script>
+</body>
+</html>
